@@ -1,0 +1,11 @@
+When generating posters with html2canvas
+- Use inline styles instead of Tailwind classes for elements inside the poster area
+- Avoid using rounded-full, backdrop-blur and other complex CSS properties that may cause rendering issues
+- Use explicit pixel values for padding, margin, and border-radius
+- Set display: inline-block explicitly for inline elements with backgrounds
+- Always set explicit line-height for all text elements to prevent vertical alignment issues
+- Use div instead of span or p tags for better rendering consistency
+- Avoid using inset shorthand, use top/left/right/bottom individually
+- For pill-shaped tags with text, use absolute positioning with fixed width/height and set line-height equal to height for perfect vertical centering
+- Avoid flexbox for critical layout elements, prefer absolute positioning for precise control
+- Consider using table/table-cell display with vertical-align: middle for guaranteed text centering

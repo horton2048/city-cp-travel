@@ -1,0 +1,49 @@
+[
+  {
+    "name": "city",
+    "fields": [
+      {
+        "name": "Name",
+        "type": "text",
+        "description": "\u57ce\u5e02\u540d\u79f0",
+        "options": null
+      },
+      {
+        "name": "Element",
+        "type": "text",
+        "description": "\u4e94\u884c\u5c5e\u6027",
+        "options": [
+          "fire",
+          "water",
+          "wood",
+          "metal",
+          "earth"
+        ]
+      },
+      {
+        "name": "ImageUrl",
+        "type": "text",
+        "description": "\u57ce\u5e02\u56fe\u7247URL",
+        "options": null
+      },
+      {
+        "name": "Quote1",
+        "type": "text",
+        "description": "\u60c5\u7eea\u91d1\u53e51",
+        "options": null
+      },
+      {
+        "name": "Quote2",
+        "type": "text",
+        "description": "\u60c5\u7eea\u91d1\u53e52",
+        "options": null
+      },
+      {
+        "name": "Quote3",
+        "type": "text",
+        "description": "\u60c5\u7eea\u91d1\u53e53",
+        "options": null
+      }
+    ]
+  }
+]

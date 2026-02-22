@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市CP - 你的年度命定之城</title>
+    <meta name="description" content="探索你的五行能量，找到2026年最旺你的城市CP">
+    <meta name="keywords" content="城市CP,玄学旅行,五行测试,年度旅行">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style type="text/tailwindcss">
+    @layer theme {
+        :root {
+            --primary-color: #8B5CF6;
+            --secondary-color: #F3E8FF;
+            --accent-color: #C4B5FD;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+    }
+    @layer base {
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+        }
+    }
+    @layer components {
+        .glass-card {
+            @apply bg-white/25 backdrop-blur-xl rounded-3xl border border-white/20 shadow-xl;
+        }
+        .btn-primary {
+            @apply bg-[var(--primary-color)] text-white px-8 py-4 rounded-2xl font-semibold
+                   shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105;
+        }
+    }
+    @layer utilities {
+        .text-shadow { text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+    // ==================== 数据 ====================
+    const CITY_DATABASE = {
+        fire: [
+            { name: "重庆", image: "https://images.pexels.com/photos/2846034/pexels-photo-2846034.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["你的灵魂需要一场热辣的洗礼，在山城的烟火气里，找回被压抑的生命力。", "去重庆吧，让那些盘旋的山路和沸腾的火锅，唤醒你骨子里的野性。", "今年你缺的那一把火，藏在洪崖洞的万家灯火里。"] },
+            { name: "三亚", image: "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["你需要阳光炙烤皮肤的感觉，去三亚，让热带的温度融化你心里的冰。", "碧海蓝天会重新点燃你对生活的热情，这是你今年最需要的能量。", "去追逐那片热烈的海吧，让阳光帮你补齐缺失的火元素。"] }
+        ],
+        water: [
+            { name: "大理", image: "https://images.pexels.com/photos/2387871/pexels-photo-2387871.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["洱海的风会吹散你所有的焦虑，去大理吧，让柔软的水治愈你的心。", "你今年需要一场关于慢下来的修行，苍山洱海是最好的道场。", "风花雪月不只是浪漫，更是你今年能量场最需要的滋养。"] },
+            { name: "泉州", image: "https://images.pexels.com/photos/5563472/pexels-photo-5563472.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["你今年的能量场需要一些古老烟火气的滋养。去泉州吧，半城烟火半城仙。", "闽南的海风里藏着千年的智慧，这正是你今年需要汲取的力量。", "红砖古厝和袅袅香火，会为你注入久违的安定感。"] }
+        ],
+        wood: [
+            { name: "成都", image: "https://images.pexels.com/photos/2846217/pexels-photo-2846217.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["去成都吧，在竹林深处的茶馆里，找回你生命中缺失的那份从容。", "你需要木的生发之气，天府之国的悠闲会让你重新生长。", "慢下来，像成都人一样喝茶摆龙门阵，这是你今年最好的养生。"] },
+            { name: "杭州", image: "https://images.pexels.com/photos/2070047/pexels-photo-2070047.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["西湖的绿意会滋养你干涸的心田，去杭州感受江南的生机。", "你今年需要木的能量，而杭州的山水画卷正是最好的补给站。", "烟雨江南，会为你补上那份缺失的柔韧与生机。"] }
+        ],
+        metal: [
+            { name: "西安", image: "https://images.pexels.com/photos/2846061/pexels-photo-2846061.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["千年古都的厚重会为你注入力量，去西安寻找你缺失的金气。", "城墙上的风吹过十三朝，今年你需要这份沉淀与坚定。", "你的能量场需要古都的金石之气来加持，西安是不二之选。"] },
+            { name: "苏州", image: "https://images.pexels.com/photos/2846066/pexels-photo-2846066.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["园林的精致会唤醒你内心对美的追求，去苏州补齐你的金气。", "今年你需要一些收敛和沉淀，姑苏城外的水墨画境正合适。", "在亭台楼阁间漫步，让精雕细琢的美为你的灵魂镀上一层金。"] }
+        ],
+        earth: [
+            { name: "西双版纳", image: "https://images.pexels.com/photos/2132075/pexels-photo-2132075.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["热带雨林的厚土会给你最坚实的依靠，去版纳接地气吧。", "你今年需要脚踏实地的安全感，这片土地会给你答案。", "让雨林的能量为你筑起坚实的根基，这是你今年最需要的。"] },
+            { name: "丽江", image: "https://images.pexels.com/photos/2901209/pexels-photo-2901209.jpeg?auto=compress&cs=tinysrgb&w=800", quotes: ["玉龙雪山脚下的古城，会为你提供稳定而深厚的能量滋养。", "今年你需要大地的力量，丽江的山川会成为你的靠山。", "纳西古韵里藏着土元素的智慧，这正是你今年的能量密码。"] }
+        ]
+    };
+
+    // ==================== 五行计算 ====================
+    const HEAVENLY_STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+    const STEM_ELEMENTS = { '甲': 'wood', '乙': 'wood', '丙': 'fire', '丁': 'fire', '戊': 'earth', '己': 'earth', '庚': 'metal', '辛': 'metal', '壬': 'water', '癸': 'water' };
+
+    function calculateDayStem(year, month, day) {
+        const baseDate = new Date(1900, 0, 1);
+        const targetDate = new Date(year, month - 1, day);
+        const diffDays = Math.floor((targetDate - baseDate) / (1000 * 60 * 60 * 24));
+        const stemIndex = (diffDays + 10) % 10;
+        return HEAVENLY_STEMS[stemIndex];
+    }
+
+    function getNeededElement(element) {
+        const elementCycle = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+        return elementCycle[element];
+    }
+
+    function calculateDestinyCity(birthday, cityDatabase) {
+        try {
+            const db = cityDatabase || CITY_DATABASE;
+            const [year, month, day] = birthday.split('-').map(Number);
+            const dayStem = calculateDayStem(year, month, day);
+            const birthElement = STEM_ELEMENTS[dayStem];
+            const neededElement = getNeededElement(birthElement);
+
+            const cities = db[neededElement];
+            if (!cities || cities.length === 0) {
+                return { cityName: '未知', cityImage: '', quote: '暂无数据', birthElement, neededElement };
+            }
+
+            const seedValue = year * 10000 + month * 100 + day;
+            const cityIndex = seedValue % cities.length;
+            const city = cities[cityIndex];
+            const quoteIndex = (seedValue * 7) % city.quotes.length;
+
+            return { cityName: city.name, cityImage: city.image, quote: city.quotes[quoteIndex], birthElement, neededElement };
+        } catch (error) {
+            console.error('Calculate error:', error);
+            return { cityName: '未知', cityImage: '', quote: '计算出错', birthElement: 'wood', neededElement: 'fire' };
+        }
+    }
+
+    // ==================== 组件 ====================
+    function ParticleBackground() {
+        const particles = Array.from({ length: 30 }, (_, i) => ({
+            id: i, left: Math.random() * 100, delay: Math.random() * 5, duration: 3 + Math.random() * 4, size: 2 + Math.random() * 4
+        }));
+
+        return (
+            React.createElement('div', { className: 'fixed inset-0 overflow-hidden pointer-events-none z-0' },
+                particles.map(p => React.createElement('div', {
+                    key: p.id, className: 'absolute rounded-full bg-white/30',
+                    style: { left: `${p.left}%`, width: `${p.size}px`, height: `${p.size}px`, animation: `float ${p.duration}s ease-in-out infinite`, animationDelay: `${p.delay}s`, bottom: '-10px' }
+                })),
+                React.createElement('style', null, `
+                    @keyframes float { 0% { transform: translateY(0) scale(1); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-100vh) scale(0.5); opacity: 0; } }
+                `)
+            )
+        );
+    }
+
+    function LandingPage({ onStart }) {
+        return (
+            React.createElement('div', { className: 'min-h-screen flex flex-col items-center justify-center px-6 relative z-10' },
+                React.createElement('div', { className: 'text-center mb-12' },
+                    React.createElement('div', { className: 'text-6xl mb-4' }, '🏙️'),
+                    React.createElement('h1', { className: 'text-4xl md:text-5xl font-bold text-white text-shadow mb-4' }, '城市 CP'),
+                    React.createElement('p', { className: 'text-xl text-white/90 mb-2' }, '你的年度命定之城'),
+                    React.createElement('p', { className: 'text-white/70 text-sm' }, '根据你的五行能量场，找到2026年最旺你的城市')
+                ),
+                React.createElement('div', { className: 'glass-card p-8 max-w-sm w-full text-center' },
+                    React.createElement('p', { className: 'text-white/90 mb-6 leading-relaxed' },
+                        '每座城市都有独特的能量场', React.createElement('br'), '找到与你命格最契合的那一座', React.createElement('br'), '开启一段命中注定的旅程'
+                    ),
+                    React.createElement('button', { onClick: onStart, className: 'btn-primary w-full' }, '开启宿命之旅')
+                ),
+                React.createElement('p', { className: 'text-white/50 text-xs mt-8' }, '✨ 仅需10秒，发现你的城市CP')
+            )
+        );
+    }
+
+    function InputForm({ onSubmit }) {
+        const [name, setName] = React.useState('');
+        const [birthday, setBirthday] = React.useState('');
+
+        const handleSubmit = (e) => {
+            e.preventDefault();
+            if (birthday) onSubmit({ name: name || '旅行者', birthday });
+        };
+
+        return (
+            React.createElement('div', { className: 'min-h-screen flex items-center justify-center px-6 relative z-10' },
+                React.createElement('div', { className: 'glass-card p-8 max-w-sm w-full' },
+                    React.createElement('h2', { className: 'text-2xl font-bold text-white text-center mb-2' }, '✨ 解锁你的城市CP'),
+                    React.createElement('p', { className: 'text-white/70 text-center text-sm mb-6' }, '填写信息，开启五行能量解析'),
+                    React.createElement('form', { onSubmit: handleSubmit, className: 'space-y-5' },
+                        React.createElement('div', null,
+                            React.createElement('label', { className: 'block text-white/90 text-sm mb-2' }, '你的称呼（可选）'),
+                            React.createElement('input', { type: 'text', value: name, onChange: (e) => setName(e.target.value), placeholder: '怎么称呼你？', className: 'w-full px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:border-white/60' })
+                        ),
+                        React.createElement('div', null,
+                            React.createElement('label', { className: 'block text-white/90 text-sm mb-2' }, '公历生日 *'),
+                            React.createElement('input', { type: 'date', value: birthday, onChange: (e) => setBirthday(e.target.value), required: true, className: 'w-full px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:border-white/60', style: { colorScheme: 'dark' } })
+                        ),
+                        React.createElement('button', { type: 'submit', className: 'btn-primary w-full mt-4', disabled: !birthday }, '解析我的命定城市')
+                    )
+                )
+            )
+        );
+    }
+
+    function LoadingScreen() {
+        const messages = ["正在解析你的星盘配置…", "读取五行能量场中…", "匹配最契合的城市磁场…", "计算2026年最旺运势…", "命定之城即将揭晓…"];
+        const [msgIndex, setMsgIndex] = React.useState(0);
+
+        React.useEffect(() => {
+            const interval = setInterval(() => setMsgIndex(i => (i + 1) % messages.length), 600);
+            return () => clearInterval(interval);
+        }, []);
+
+        return (
+            React.createElement('div', { className: 'min-h-screen flex flex-col items-center justify-center px-6 relative z-10' },
+                React.createElement('div', { className: 'glass-card p-10 text-center' },
+                    React.createElement('div', { className: 'relative w-20 h-20 mx-auto mb-6' },
+                        React.createElement('div', { className: 'absolute inset-0 rounded-full border-4 border-white/20' }),
+                        React.createElement('div', { className: 'absolute inset-0 rounded-full border-4 border-t-white animate-spin' }),
+                        React.createElement('div', { className: 'absolute inset-2 rounded-full border-4 border-white/10' }),
+                        React.createElement('div', { className: 'absolute inset-2 rounded-full border-4 border-b-white/60 animate-spin', style: { animationDirection: 'reverse', animationDuration: '1.5s' } })
+                    ),
+                    React.createElement('p', { className: 'text-white text-lg font-medium h-7 transition-opacity duration-300' }, messages[msgIndex]),
+                    React.createElement('div', { className: 'flex justify-center gap-1 mt-4' },
+                        [0, 1, 2].map(i => React.createElement('div', { key: i, className: 'w-2 h-2 rounded-full bg-white/60 animate-bounce', style: { animationDelay: `${i * 0.15}s` } }))
+                    )
+                )
+            )
+        );
+    }
+
+    function SharePoster({ result, userName, onClose }) {
+        const posterRef = React.useRef(null);
+        const [saving, setSaving] = React.useState(false);
+        const elementNames = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+        const elementColors = { wood: '#22C55E', fire: '#EF4444', earth: '#F59E0B', metal: '#A1A1AA', water: '#3B82F6' };
+
+        const handleSave = async () => {
+            setSaving(true);
+            try {
+                const canvas = await html2canvas(posterRef.current, { scale: 2, useCORS: true, backgroundColor: null, logging: false });
+                const link = document.createElement('a');
+                link.download = `城市CP-${result.cityName}-${userName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) { console.error('Save error:', err); }
+            setSaving(false);
+        };
+
+        const shareToWeibo = () => {
+            const text = `我的2026年命定城市是【${result.cityName}】！${result.quote} 快来测测你的城市CP吧~`;
+            window.open(`https://service.weibo.com/share/share.php?title=${encodeURIComponent(text)}`, '_blank');
+        };
+
+        const tagStyle = { display: 'table-cell', verticalAlign: 'middle', textAlign: 'center', height: '28px', width: '72px', fontSize: '12px', color: 'rgba(255,255,255,0.9)', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: '14px' };
+
+        return (
+            React.createElement('div', { className: 'fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4', onClick: onClose },
+                React.createElement('div', { className: 'max-w-sm w-full', onClick: e => e.stopPropagation() },
+                    React.createElement('div', { ref: posterRef, style: { width: '100%', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)', borderRadius: '24px', overflow: 'hidden' } },
+                        // Poster Image
+                        React.createElement('div', { style: { position: 'relative', height: '224px', overflow: 'hidden' } },
+                            React.createElement('img', { src: result.cityImage, alt: result.cityName, style: { width: '100%', height: '100%', objectFit: 'cover' }, crossOrigin: 'anonymous' }),
+                            React.createElement('div', { style: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.3) 50%, transparent)' } }),
+                            React.createElement('div', { style: { position: 'absolute', top: '16px', left: '16px', display: 'table' } },
+                                React.createElement('div', { style: { display: 'table-cell', verticalAlign: 'middle', textAlign: 'center', height: '28px', padding: '0 14px', fontSize: '12px', color: '#fff', backgroundColor: elementColors[result.neededElement], borderRadius: '14px' } },
+                                    elementNames[result.neededElement] + '属性城市'
+                                )
+                            ),
+                            React.createElement('div', { style: { position: 'absolute', bottom: '48px', left: '16px', fontSize: '14px', color: 'rgba(255,255,255,0.7)' } }, '@' + userName + '的2026命定之城'),
+                            React.createElement('div', { style: { position: 'absolute', bottom: '12px', left: '16px', fontSize: '32px', fontWeight: 'bold', color: '#fff' } }, result.cityName)
+                        ),
+                        // Poster Content
+                        React.createElement('div', { style: { padding: '20px', background: 'rgba(255,255,255,0.1)' } },
+                            React.createElement('div', { style: { color: 'rgba(255,255,255,0.95)', fontSize: '14px', lineHeight: '24px', fontStyle: 'italic' } }, '"' + result.quote + '"'),
+                            React.createElement('div', { style: { marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' } },
+                                React.createElement('table', { style: { width: '100%', borderCollapse: 'separate', borderSpacing: '0' } },
+                                    React.createElement('tbody', null,
+                                        React.createElement('tr', null,
+                                            React.createElement('td', { style: { width: '72px', padding: '0' } }, React.createElement('div', { style: tagStyle }, '本命·' + elementNames[result.birthElement])),
+                                            React.createElement('td', { style: { width: '8px' } }),
+                                            React.createElement('td', { style: { width: '72px', padding: '0' } }, React.createElement('div', { style: tagStyle }, '喜用·' + elementNames[result.neededElement])),
+                                            React.createElement('td'),
+                                            React.createElement('td', { style: { textAlign: 'right', fontSize: '12px', color: 'rgba(255,255,255,0.5)', padding: '0' } }, '城市CP © 2026')
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    ),
+                    // Buttons
+                    React.createElement('div', null,
+                        React.createElement('div', { className: 'flex gap-3 mt-4 justify-center' },
+                            React.createElement('button', { onClick: handleSave, disabled: saving, className: 'flex-1 py-3 rounded-xl bg-white text-[var(--primary-color)] font-semibold flex items-center justify-center gap-2' },
+                                '📥', saving ? '生成中...' : '保存海报'
+                            ),
+                            React.createElement('button', { onClick: shareToWeibo, className: 'flex-1 py-3 rounded-xl bg-[#E6162D] text-white font-semibold flex items-center justify-center gap-2' },
+                                '📤', '分享微博'
+                            )
+                        ),
+                        React.createElement('button', { onClick: onClose, className: 'w-full mt-3 py-2 text-white/70 text-sm' }, '关闭')
+                    )
+                )
+            )
+        );
+    }
+
+    function ResultPage({ result, userName, onRestart }) {
+        const [showPoster, setShowPoster] = React.useState(false);
+        const elementNames = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+        const elementEmojis = { wood: '🌿', fire: '🔥', earth: '🏔️', metal: '⚔️', water: '💧' };
+
+        return (
+            React.createElement('div', { className: 'min-h-screen flex flex-col items-center justify-center px-4 py-8 relative z-10' },
+                React.createElement('div', { className: 'glass-card overflow-hidden max-w-sm w-full' },
+                    React.createElement('div', { className: 'relative h-52 overflow-hidden' },
+                        React.createElement('img', { src: result.cityImage, alt: result.cityName, className: 'w-full h-full object-cover' }),
+                        React.createElement('div', { className: 'absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent' }),
+                        React.createElement('div', { className: 'absolute top-4 right-4 text-3xl' }, elementEmojis[result.neededElement]),
+                        React.createElement('div', { className: 'absolute bottom-4 left-4 right-4' },
+                            React.createElement('p', { className: 'text-white/80 text-sm' }, userName + '，你的2026年命定城市是'),
+                            React.createElement('h2', { className: 'text-4xl font-bold text-white text-shadow mt-1' }, result.cityName)
+                        )
+                    ),
+                    React.createElement('div', { className: 'p-5' },
+                        React.createElement('div', { className: 'flex gap-2 mb-4' },
+                            React.createElement('span', { className: 'px-3 py-1.5 bg-white/20 rounded-full text-white/90 text-xs flex items-center gap-1' },
+                                React.createElement('span', null, '本命'), React.createElement('span', { className: 'font-semibold' }, elementNames[result.birthElement])
+                            ),
+                            React.createElement('span', { className: 'px-3 py-1.5 bg-[var(--primary-color)]/40 rounded-full text-white text-xs flex items-center gap-1' },
+                                React.createElement('span', null, '喜用'), React.createElement('span', { className: 'font-semibold' }, elementNames[result.neededElement])
+                            )
+                        ),
+                        React.createElement('p', { className: 'text-white/90 leading-relaxed text-sm' }, result.quote)
+                    )
+                ),
+                React.createElement('div', { className: 'flex gap-3 mt-6 w-full max-w-sm' },
+                    React.createElement('button', { onClick: () => setShowPoster(true), className: 'flex-1 btn-primary flex items-center justify-center gap-2' },
+                        '🖼️', '生成海报'
+                    ),
+                    React.createElement('button', { onClick: onRestart, className: 'px-5 py-4 rounded-2xl bg-white/20 text-white font-semibold hover:bg-white/30 transition-all' },
+                        '🔄'
+                    )
+                ),
+                React.createElement('p', { className: 'text-white/50 text-xs mt-6 text-center' }, '分享给朋友，一起找到命定城市 ✨'),
+                showPoster && React.createElement(SharePoster, { result: result, userName: userName, onClose: () => setShowPoster(false) })
+            )
+        );
+    }
+
+    // ==================== 主应用 ====================
+    function App() {
+        const [page, setPage] = React.useState('landing');
+        const [userData, setUserData] = React.useState({ name: '', birthday: '' });
+        const [result, setResult] = React.useState(null);
+
+        const handleStart = () => setPage('input');
+
+        const handleSubmit = (data) => {
+            setUserData(data);
+            setPage('loading');
+            setTimeout(() => {
+                const cityResult = calculateDestinyCity(data.birthday, CITY_DATABASE);
+                setResult(cityResult);
+                setPage('result');
+            }, 3000);
+        };
+
+        const handleRestart = () => {
+            setPage('landing');
+            setUserData({ name: '', birthday: '' });
+            setResult(null);
+        };
+
+        return (
+            React.createElement('div', { className: 'min-h-screen relative overflow-hidden' },
+                React.createElement(ParticleBackground, null),
+                page === 'landing' && React.createElement(LandingPage, { onStart: handleStart }),
+                page === 'input' && React.createElement(InputForm, { onSubmit: handleSubmit }),
+                page === 'loading' && React.createElement(LoadingScreen, null),
+                page === 'result' && React.createElement(ResultPage, { result: result, userName: userData.name, onRestart: handleRestart })
+            )
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+    </script>
+</body>
+</html>
